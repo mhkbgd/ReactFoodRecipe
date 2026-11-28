@@ -1,34 +1,89 @@
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+# React Food Recipe
 
-## Available Scripts
+A small React app for finding recipes. Type an ingredient or dish (it starts with "chicken"),
+press **Search**, and it lists matching recipes with a photo and calorie count. The recipes come
+from the [Edamam Recipe Search API](https://developer.edamam.com/edamam-recipe-api).
 
-In the project directory, you can run:
+Live demo: <https://recipe-book-mhkbgd.web.app>
 
-### `npm start`
+## Tech stack
 
-Runs the app in the development mode.<br />
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+- [React 16](https://react.dev/) with hooks (`useState`, `useEffect`), bootstrapped with Create React App
+- [Edamam Recipe Search API v2](https://developer.edamam.com/edamam-docs-recipe-api) via `fetch`
+- [Firebase Hosting](https://firebase.google.com/docs/hosting) for deployment
 
-The page will reload if you make edits.<br />
-You will also see any lint errors in the console.
+## Project structure
 
-### `npm test`
+```
+src/
+├── App.js      Search form, API call, list of results
+├── recipe.js   One recipe card (title, calories, image)
+└── App.css     Styles
+```
 
-Launches the test runner in the interactive watch mode.<br />
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## Running locally
 
-### `npm run build`
+You need [Node.js](https://nodejs.org/) and a free Edamam API key.
 
-Builds the app for production to the `build` folder.<br />
-It correctly bundles React in production mode and optimizes the build for the best performance.
+1. **Get API keys.** Sign up at <https://developer.edamam.com/>, create an application for the
+   *Recipe Search API*, and copy its **Application ID** and **Application Key**.
 
-The build is minified and the filenames include the hashes.<br />
-Your app is ready to be deployed!
+2. **Install and configure.**
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+   ```bash
+   git clone https://github.com/mhkbgd/ReactFoodRecipe.git
+   cd ReactFoodRecipe
+   npm install
+   cp .env.example .env
+   ```
 
-### `npm run eject`
+   Open `.env` and fill in your keys:
 
-### `Hosted on firebase`
+   ```
+   REACT_APP_EDAMAM_APP_ID=your_app_id
+   REACT_APP_EDAMAM_APP_KEY=your_app_key
+   ```
 
-https://recipe-book-mhkbgd.web.app 
+3. **Start the app.**
+
+   ```bash
+   npm start
+   ```
+
+   It opens at <http://localhost:3000>. If the keys are missing, the page tells you so.
+
+### Node version
+
+This project uses `react-scripts` 3.4, which was made for Node 12 to 16. The easiest option is
+Node 16 (there is an `.nvmrc`, so `nvm use` picks it up).
+
+On Node 17 or newer, `npm start` and `npm run build` stop with
+`error:0308010C:digital envelope routines::unsupported`. Allow the older OpenSSL algorithms
+and it works:
+
+```bash
+# macOS / Linux
+NODE_OPTIONS=--openssl-legacy-provider npm start
+
+# Windows (PowerShell)
+$env:NODE_OPTIONS="--openssl-legacy-provider"; npm start
+```
+
+## Available scripts
+
+| Command | What it does |
+| --- | --- |
+| `npm start` | Runs the dev server with hot reload on port 3000 |
+| `npm run build` | Makes an optimized production build in `build/` |
+| `npm test` | Runs the tests |
+
+## Deploying
+
+```bash
+npm run build          # .env must be present: the keys are baked into the build
+npx firebase-tools login
+npx firebase-tools deploy --only hosting
+```
+
+Note that `REACT_APP_*` values end up in the JavaScript that the browser downloads, so anyone
+can read them. That's fine for a free demo key, but don't use a paid key this way.
